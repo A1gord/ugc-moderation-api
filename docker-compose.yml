@@ -125,6 +125,7 @@ services:
       - --experimental.plugins.bouncer.version=v1.7.1
       - --certificatesresolvers.le.acme.email=${ACME_EMAIL:-}
       - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.profile=shortlived
       - --certificatesresolvers.le.acme.caserver=${ACME_CA_SERVER:-https://acme-v02.api.letsencrypt.org/directory}
       - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
     healthcheck:
