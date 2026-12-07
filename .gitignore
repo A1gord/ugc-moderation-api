@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local model artifacts and service data
+/data/models/
+/data/logs/
+/data/traefik/acme.json
