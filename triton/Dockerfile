@@ -1,4 +1,5 @@
-FROM nvcr.io/nvidia/tritonserver:25.08-py3
+ARG TRITON_BASE_IMAGE=nvcr.io/nvidia/tritonserver:25.08-py3
+FROM ${TRITON_BASE_IMAGE}
 
 ENV PYTHONUNBUFFERED=1
 WORKDIR /opt/moderation

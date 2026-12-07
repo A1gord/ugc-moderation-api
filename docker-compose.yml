@@ -51,6 +51,8 @@ services:
     build:
       context: .
       dockerfile: triton/Dockerfile
+      args:
+        TRITON_BASE_IMAGE: "m.daocloud.io/nvcr.io/nvidia/tritonserver:25.08-py3"
     env_file: .env
     environment:
       NVIDIA_VISIBLE_DEVICES: void
