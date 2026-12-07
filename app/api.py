@@ -1,32 +1,45 @@
 import json
 from collections.abc import AsyncIterator
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI, HTTPException, Request, Response, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
+from app.models.db.orm import base_ormar_config
+from app.modules.authorization import validate_token_bearer
+from app.modules.db.utils import check_db_connection
 from app.modules.logger import LOGGER
-from app.modules.moderation import Moderator
+from app.resources import create_application_resources, get_moderator
 from app.routers.moderate import router as moderate_router
 from config import settings
 
 
 @asynccontextmanager
-async def lifespan(fastapi_app: FastAPI) -> AsyncIterator[None]:
-    """Manage application-wide inference resources."""
-    with ThreadPoolExecutor(max_workers=1) as executor:
-        fastapi_app.state.moderator = Moderator(
-            settings.MODEL_ARTIFACTS_DIR, settings.INFERENCE_THREADS, executor
-        )
-        LOGGER.info("Moderation model is ready")
-        try:
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Manage application-wide database and inference resources."""
+    database = base_ormar_config.database
+    try:
+        await database.connect()
+        async with create_application_resources():
+            LOGGER.info("Moderation model is ready")
             yield
-        finally:
-            del fastapi_app.state.moderator
+    finally:
+        await database.disconnect()
 
+
+PROTECTED = []
+if settings.ENVIRONMENT == "production":
+    PROTECTED.append(Depends(validate_token_bearer))
 
 fastapi_app = FastAPI(title="UGC Moderation API", lifespan=lifespan)
 fastapi_app.add_middleware(
@@ -48,7 +61,12 @@ async def redirect() -> RedirectResponse:
 @fastapi_app.get("/check-health", status_code=status.HTTP_204_NO_CONTENT)
 async def health_check() -> None:
     """Report whether the moderation service is ready."""
-    if getattr(fastapi_app.state, "moderator", None) is None:
+    if not await check_db_connection(base_ormar_config.database):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database is not ready",
+        )
+    if not await get_moderator().is_ready():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Moderation model is not ready",
@@ -69,4 +87,4 @@ async def handle_validation_error(_: Request, exc: RequestValidationError) -> Re
 
 
 for app_router in http_routers:
-    fastapi_app.include_router(app_router)
+    fastapi_app.include_router(app_router, dependencies=PROTECTED)

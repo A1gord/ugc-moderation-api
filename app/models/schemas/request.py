@@ -13,11 +13,3 @@ class ModerateRequest(BaseModel):
         max_length=4096,
         description="Comment text to moderate",
     )
-
-    @field_validator("text")
-    @classmethod
-    def validate_text(cls, text: str) -> str:
-        """Reject comments that contain only whitespace."""
-        if not text.strip():
-            raise ValueError("Text must contain a non-whitespace character")
-        return text

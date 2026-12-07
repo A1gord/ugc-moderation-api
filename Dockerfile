@@ -4,11 +4,11 @@ WORKDIR /workdir
 ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt .
-RUN PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu \
-    pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app app
-COPY config.py main.py docker-entrypoint.sh ./
+COPY migrations migrations
+COPY config.py main.py alembic.ini docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
 EXPOSE 8000

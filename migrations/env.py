@@ -26,7 +26,7 @@ config = context.config
 
 section = config.config_ini_section
 config.set_section_option(
-    section, "DATABASE_URL", settings.DATABASE_URL.get_secret_value()
+    section, "DATABASE_URL", settings.DATABASE_URL.get_secret_value().replace("%", "%%")
 )
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
