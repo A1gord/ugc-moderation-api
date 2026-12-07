@@ -4,7 +4,6 @@ from uuid import UUID, uuid4
 import ormar
 import sqlalchemy
 from ormar import DatabaseConnection
-from pydantic import field_validator
 
 from app.models.enum import ModerationCategory
 from config import settings

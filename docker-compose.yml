@@ -48,19 +48,18 @@ services:
     restart: unless-stopped
 
   triton:
-    image: nvcr.io/nvidia/tritonserver:25.08-py3
-    entrypoint: ["tritonserver"]
-    command: ["--model-repository=/moderation-models", "--allow-grpc=false", "--allow-metrics=false"]
+    build:
+      context: .
+      dockerfile: triton/Dockerfile
+    env_file: .env
     environment:
       NVIDIA_VISIBLE_DEVICES: void
     volumes:
-      - ./triton/model_repository/rumodernbert/config.pbtxt:/moderation-models/rumodernbert/config.pbtxt:ro
       - type: bind
-        source: ${TRITON_ONNX_PATH:-./data/models/rumodernbert.onnx}
-        target: /moderation-models/rumodernbert/1/model.onnx
-        read_only: true
+        source: ${MODEL_ARTIFACTS_DIR:-./data/models}
+        target: /models-cache
         bind:
-          create_host_path: false
+          create_host_path: true
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/v2/models/rumodernbert/ready"]
       interval: 10s
