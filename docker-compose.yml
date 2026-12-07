@@ -13,6 +13,8 @@ services:
           create_host_path: false
     labels:
       - "traefik.enable=true"
+      - "traefik.tls.stores.default.defaultgeneratedcert.resolver=le"
+      - "traefik.tls.stores.default.defaultgeneratedcert.domain.main=${TRAEFIK_CERT_MAIN_DOMAIN}"
       - "traefik.http.routers.moderation_http.rule=Host(`${TRAEFIK_CERT_MAIN_DOMAIN:-localhost}`) || Host(`${TRAEFIK_CERT_MAIN_DOMAIN:-127.0.0.1}`)"
       - "traefik.http.routers.moderation_http.entrypoints=web"
       - "traefik.http.routers.moderation_http.middlewares=request-limit,crowdsec${TRAEFIK_CERT_MAIN_DOMAIN:+,https-redirect}"
