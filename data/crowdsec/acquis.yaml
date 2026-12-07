@@ -1,0 +1,6 @@
+source: file
+filenames:
+  - /var/log/traefik/access.log
+force_inotify: true
+labels:
+  type: traefik
